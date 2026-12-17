@@ -72,11 +72,13 @@ describe('publishing listed PDFs', () => {
 
 describe('allowed senders', () => {
   const registry = [
-    { name: 'A', domains: [{ domain: 'a.example', confidence: 0.99 }], representatives: [{ email: 'Rep@gmail.com' }] },
-    { name: 'B', domains: [{ domain: 'b.example', confidence: 0.9 }], representatives: [{ email: 'other@gmail.com' }] }
+    { name: 'A', domains: [{ domain: 'a.example', confidence: 0.99 }] },
+    { name: 'B', domains: [{ domain: 'b.example', confidence: 0.99 }], representatives: [{ email: 'Rep@gmail.com' }] },
+    { name: 'C', domains: [{ domain: 'c.example', confidence: 0.9 }], representatives: [{ email: 'other@gmail.com' }] }
   ];
   const stored = { Body: { transformToString: async () => JSON.stringify(registry) } };
 
+  // B names a representative, so it publishes through them alone. C has no known domain.
   it('come from the registry deployed with the forum, and are reloaded after a minute', async () => {
     send.mockResolvedValue(stored);
     const allowed = await loadSenders(1_000_000);

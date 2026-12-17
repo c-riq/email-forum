@@ -123,6 +123,17 @@ export function inGroups(groups: Group[], registry = REGISTRY) {
   };
 }
 
+// An organisation that names representatives publishes through them alone.
+// Without any, every address on its domains that DKIM signs may publish.
+export const representativesOnly = (entity: RegistryEntity) => (entity.representatives?.length ?? 0) > 0;
+
+const representativeOf = (entity: RegistryEntity, email: string | undefined) =>
+  entity.representatives?.find(candidate => candidate.email.toLowerCase() === email?.trim().toLowerCase());
+
+// Whether this sender may speak for the organisation.
+export const mayPublishFor = (entity: RegistryEntity, email: string | undefined) =>
+  representativesOnly(entity) ? !!representativeOf(entity, email) : true;
+
 // The registry entity an entry speaks for: the owner of its signing domain,
 // or of the domain a representative published for.
 export function entityOf(entry: ForumEntry, registry = REGISTRY): RegistryEntity | undefined {
@@ -131,11 +142,14 @@ export function entityOf(entry: ForumEntry, registry = REGISTRY): RegistryEntity
 }
 
 // Only verified mail from a known registry domain, with the organisation's
-// registry name as Author, reaches the forum. Everything else is dropped
-// before aggregation and only logged to the browser console.
+// registry name as Author, reaches the forum, and only from its
+// representatives if it has named any. Everything else is dropped before
+// aggregation and only logged to the browser console.
 export function fromRegistry(registry = REGISTRY) {
-  return (entry: ForumEntry) =>
-    entry.trust === 'verified' && entry.statement?.author === entityOf(entry, registry)?.name;
+  return (entry: ForumEntry) => {
+    const entity = entityOf(entry, registry);
+    return entry.trust === 'verified' && !!entity && entry.statement?.author === entity.name && mayPublishFor(entity, entry.from);
+  };
 }
 
 const TRUST_LABELS: Record<Exclude<ForumEntry['trust'], 'verified'>, string> = {
@@ -159,6 +173,9 @@ export function hiddenReason(entry: ForumEntry, registry = REGISTRY): { label: s
     };
   }
   if (!entity) return { label: 'Not in registry', detail: `Signed by ${entry.check?.domain}, which is not a known registry domain` };
+  if (!mayPublishFor(entity, entry.from)) {
+    return { label: 'Not a representative', detail: `${entity.name} publishes only through its representatives, and ${entry.from} is not one` };
+  }
   return { label: 'Wrong author', detail: `Author is "${entry.statement?.author}", but must be "${entity.name}", the registry name for this domain` };
 }
 
@@ -168,18 +185,20 @@ export interface Publisher {
   representative?: Representative;
 }
 
-// The organisations an address may publish for: the owner of its mail domain,
-// and any organisation that names it as a representative.
+// The organisations an address may publish for: any that names it as a
+// representative, and the owner of its mail domain unless that owner
+// publishes through representatives only.
 export function publishersFor(email: string | undefined, registry = REGISTRY): Publisher[] {
   const address = email?.trim().toLowerCase() ?? '';
   const mailDomain = address.split('@')[1];
   if (!mailDomain) return [];
   return registry.flatMap(entity => {
     const known = knownDomains(entity).map(({ domain }) => domain);
+    if (known.length === 0) return [];
+    const representative = representativeOf(entity, address);
     const own = known.find(domain => mailDomain === domain || mailDomain.endsWith('.' + domain));
-    if (own) return [{ entity, domain: own }];
-    const representative = entity.representatives?.find(candidate => candidate.email.toLowerCase() === address);
-    return representative && known.length > 0 ? [{ entity, domain: known[0], representative }] : [];
+    if (representative) return [{ entity, domain: own ?? known[0], representative }];
+    return own && !representativesOnly(entity) ? [{ entity, domain: own }] : [];
   });
 }
 
@@ -192,11 +211,11 @@ export const representedDomains = (from: string, registry = REGISTRY) =>
 export const isRepresentative = (from: string | undefined, registry = REGISTRY) =>
   publishersFor(from, registry).some(({ representative }) => representative);
 
-// What a sender needs to know before writing for an organisation: the domains
-// whose DKIM keys are known, and its registered representatives.
+// What a sender needs to know before writing for an organisation: its
+// registered representatives, or else the domains whose DKIM keys are known.
 export function sendingAdvice(entity: RegistryEntity) {
   return {
-    dkimDomains: knownDomains(entity).filter(({ keys }) => keys.length > 0).map(({ domain }) => domain),
+    dkimDomains: representativesOnly(entity) ? [] : knownDomains(entity).filter(({ keys }) => keys.length > 0).map(({ domain }) => domain),
     representatives: entity.representatives ?? []
   };
 }

@@ -10,15 +10,18 @@ export interface SenderEntity {
 }
 
 // The signing domains and representative addresses whose statements the
-// webhook publishes. A representative counts only for an entity with a known domain.
+// webhook publishes. A representative counts only for an entity with a known
+// domain. An entity that names representatives publishes through them alone,
+// so its domains are left out.
 export function allowedSenders(registry: SenderEntity[]) {
   const domains = new Set<string>();
   const representatives = new Set<string>();
   for (const entity of registry) {
     const known = entity.domains.filter(({ confidence }) => confidence >= HIGH_CONFIDENCE);
     if (known.length === 0) continue;
-    for (const { domain } of known) domains.add(domain);
     for (const { email } of entity.representatives ?? []) representatives.add(email.toLowerCase());
+    if (entity.representatives?.length) continue;
+    for (const { domain } of known) domains.add(domain);
   }
   return { domains, representatives };
 }

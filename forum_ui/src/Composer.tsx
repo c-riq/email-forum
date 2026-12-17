@@ -88,13 +88,19 @@ const listJoin = (items: string[]) =>
 function SendingHint({ entity }: { entity: RegistryEntity }) {
   const { dkimDomains, representatives } = sendingAdvice(entity);
   const people = representatives.map(({ name, email }) => `${name} (${email})`);
+  if (people.length > 0) {
+    return (
+      <p className="hint">
+        {entity.name} publishes only through its registered representatives: {listJoin(people)}. The email must come
+        from one of these addresses to be accepted.
+      </p>
+    );
+  }
   return (
     <p className="hint">
-      {people.length > 0
-        ? <>Registered representatives: {listJoin(people)}. </>
-        : <>So far no representative has been defined. </>}
+      So far no representative has been defined.{' '}
       {dkimDomains.length > 0
-        ? <>The email must come from {people.length > 0 ? 'a representative or ' : ''}an address at {listJoin(dkimDomains)} to be accepted.</>
+        ? <>The email must come from an address at {listJoin(dkimDomains)} to be accepted.</>
         : <>{entity.name}'s email server does not seem to support DKIM, so its mail cannot be verified.
           Please reach out to <a href={`mailto:${FORUM.operator.contact}`}>{FORUM.operator.contact}</a> to
           define a representative with an email address that supports DKIM.</>}

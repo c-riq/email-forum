@@ -21,7 +21,15 @@ describe('fromRegistry', () => {
   it('lets through verified mail from a known registry domain, after a key rotation too', () => {
     expect(listed(signedBy('a.example'))).toBe(true);
     expect(listed(signedBy('a.example', 'NEW'))).toBe(true);
-    expect(listed(signedBy('b.example'))).toBe(true);
+  });
+
+  it('lets only representatives publish for an organisation that has named them', () => {
+    expect(listed({ ...signedBy('b.example'), from: 'office@b.example' })).toBe(false);
+    expect(hiddenReason({ ...signedBy('b.example'), from: 'office@b.example' }, registry)).toEqual({
+      label: 'Not a representative', detail: 'B publishes only through its representatives, and office@b.example is not one'
+    });
+    const rep: RegistryEntity[] = [{ ...registry[1], representatives: [{ name: 'Di', email: 'di@b.example', addedAt: '', source: '' }] }];
+    expect(fromRegistry(rep)({ ...signedBy('b.example'), from: 'Di@b.example' })).toBe(true);
   });
 
   it('drops unlisted, low-confidence and unverified mail', () => {
@@ -72,7 +80,7 @@ describe('representatives', () => {
   });
 
   it('counts a representative for their organisation, not the mail domain', () => {
-    const entry = { ...signedBy('gmail.com', 'KEY', 'verified', 'B'), representing: 'b.example' } as ForumEntry;
+    const entry = { ...signedBy('gmail.com', 'KEY', 'verified', 'B'), from: 'bo@gmail.com', representing: 'b.example' } as ForumEntry;
     expect(fromRegistry(registry)(entry)).toBe(true);
     expect(inGroups(['ngo'], registry)(entry)).toBe(true);
     expect(inGroups(['party'], registry)(entry)).toBe(false);
@@ -89,6 +97,11 @@ describe('publishersFor', () => {
     expect(publishersFor('bo@gmail.com', registry)).toMatchObject([{ entity: { name: 'B' }, domain: 'b.example', representative: { name: 'Bo' } }]);
     expect(publishersFor('eve@gmail.com', registry)).toEqual([]);
     expect(publishersFor('x@c.example', registry)).toEqual([]);
+  });
+
+  it('offers no publisher to a domain address of an organisation with representatives', () => {
+    expect(publishersFor('office@b.example', registry)).toEqual([]);
+    expect(representedDomains('office@b.example', registry)).toEqual([]);
   });
 });
 
@@ -108,7 +121,7 @@ describe('inGroups', () => {
 describe('instance registry', () => {
   it('lets the webhook publish from the same senders the forum shows', () => {
     const allowed = allowedSenders(REGISTRY);
-    const known = REGISTRY.flatMap(entity => knownDomains(entity).map(({ domain }) => domain));
+    const known = REGISTRY.filter(entity => !entity.representatives?.length).flatMap(entity => knownDomains(entity).map(({ domain }) => domain));
     expect([...allowed.domains].sort()).toEqual([...new Set(known)].sort());
     const representatives = REGISTRY.flatMap(entity => (entity.representatives ?? []).map(({ email }) => email));
     expect([...allowed.representatives].sort()).toEqual(representatives.filter(email => isRepresentative(email)).map(email => email.toLowerCase()).sort());
