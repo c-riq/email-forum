@@ -96,11 +96,13 @@ export function parseAddresses(value: string): string[] {
   return (addresses || []).map(address => address.toLowerCase());
 }
 
-// A statement must be addressed directly to the forum, so only To counts, not Cc or Bcc.
-export function isAddressedTo(signedHeaders: string[], address: string): boolean {
+// A statement must be addressed directly to the forum, so only To counts, not Cc
+// or Bcc. Any of the forum's addresses will do.
+export function isAddressedTo(signedHeaders: string[], addresses: string[]): boolean {
+  const wanted = addresses.map(address => address.toLowerCase());
   return signedHeaders
     .filter(header => headerName(header) === 'to')
-    .some(header => parseAddresses(headerValue(header)).includes(address.toLowerCase()));
+    .some(header => parseAddresses(headerValue(header)).some(address => wanted.includes(address)));
 }
 
 function headerParam(value: string, name: string): string | undefined {
@@ -211,13 +213,13 @@ export function stripUnsignedHeaders(headers: string[]): string[] {
 // Public copy of a statement mail sent to the forum, or null if it must stay private.
 // Headers outside the DKIM signatures (Received, Delivered-To, ...) are removed,
 // which leaves the signatures verifiable.
-export function toPublicEmail(raw: Uint8Array, forumAddress: string): Uint8Array | null {
+export function toPublicEmail(raw: Uint8Array, forumAddresses: string[]): Uint8Array | null {
   if (raw.length > MAX_PUBLIC_BYTES) return null;
   const { headers, body } = parseMessage(bytesToBinary(raw));
   const kept = stripUnsignedHeaders(headers);
   if (!kept.some(header => headerName(header) === 'dkim-signature')) return null;
 
-  if (!isAddressedTo(selectSignedHeaders(kept, ['to']), forumAddress)) return null;
+  if (!isAddressedTo(selectSignedHeaders(kept, ['to']), forumAddresses)) return null;
 
   const mimeHeaders = selectSignedHeaders(kept, ['content-type', 'content-transfer-encoding']);
   const text = extractPlainText(mimeHeaders, body);

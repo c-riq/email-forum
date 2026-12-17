@@ -11,7 +11,7 @@ locals {
   public_bucket_name  = local.forum.aws.publicBucket
   staging_bucket_name = local.forum.aws.stagingBucket
   forum_zone          = local.forum.aws.zone
-  forum_address       = local.forum.address
+  forum_addresses     = concat([local.forum.address], try(local.forum.aliases, []))
   forum_domain        = local.forum.domain
 }
 

@@ -13,7 +13,7 @@ import { parseStatement } from 'stated-protocol';
 import type { Statement } from 'stated-protocol';
 import { parseAction, statementHash } from './actions';
 import type { Action } from './actions';
-import { FORUM_ADDRESS } from './config';
+import { FORUM_ADDRESS, FORUM_ADDRESSES } from './config';
 
 export type Trust =
   | 'verified'
@@ -72,7 +72,7 @@ export async function readEmail(
   entry.sharedDomain = SHARED_DOMAINS.has(fromDomain);
   entry.identity = entry.sharedDomain ? from : fromDomain;
   entry.subject = findHeader(signed, 'subject');
-  if (!isAddressedTo(signed, FORUM_ADDRESS)) {
+  if (!isAddressedTo(signed, FORUM_ADDRESSES)) {
     return reject('wrong-recipient', `Not addressed to ${FORUM_ADDRESS}`);
   }
 

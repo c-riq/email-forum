@@ -11,7 +11,8 @@ export function Filter({ groups, onChange, children }: { groups: Group[]; onChan
   return (
     <section className="filter" aria-label="Filter">
       <div className="filter-groups">
-        {forumGroups().map(({ group, label }) => (
+        {/* With a single group there is nothing to filter, so only the buttons show. */}
+        {forumGroups().length > 1 && forumGroups().map(({ group, label }) => (
           <label key={group}>
             <input type="checkbox" checked={groups.includes(group)} onChange={() => onChange(toggled(groups, group))} />
             {label}
@@ -259,11 +260,11 @@ export function GroupsPage() {
         collected in a first pass and may be incomplete or wrong. If something about your organisation is wrong,
         please tell us at <a href={`mailto:${FORUM.operator.contact}`}>{FORUM.operator.contact}</a>.
       </p>
-      <nav className="pages" aria-label="Groups">
+      {forumGroups().length > 1 && <nav className="pages" aria-label="Groups">
         {forumGroups().map(({ group: value, label }) => (
           <button key={value} aria-current={value === group ? 'true' : undefined} onClick={() => { setGroup(value); setOpen(null); }}>{label}</button>
         ))}
-      </nav>
+      </nav>}
       <section className="group">
         <p className="muted">
           {known.length} of {members.length} known, {keyCount} DKIM {keyCount === 1 ? 'key' : 'keys'}, {known.filter(usesThirdParty).length} on third-party mail{' '}
