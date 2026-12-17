@@ -1,0 +1,14 @@
+{
+  "name": "email-forum",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "email_webhook",
+    "email_webhook/lambda",
+    "forum_ui"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  }
+}

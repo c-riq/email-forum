@@ -1,0 +1,7 @@
+flowchart LR
+  org["🏛️ Organisation"]
+  forum["📮 Forum address"]
+  you["✅ Anyone checks<br/>the signature<br/><br/>Needs the distributed list<br/>of authorised representatives"]
+  org -->|"✉️ email, signed by its mail server"| forum
+  forum -->|"✉️ same email, signature included"| you
+  org -.->|"🔑 public key, published in DNS"| you

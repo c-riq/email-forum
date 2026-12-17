@@ -1,0 +1,29 @@
+{
+  "name": "email-forum-ui",
+  "version": "1.0.0",
+  "description": "Forum UI that verifies DKIM in the browser and aggregates Stated actions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:mock": "MOCK_BUCKET=1 VITE_BUCKET_URL=/mock-bucket VITE_DOH_URLS=/mock-bucket/dns VITE_UPLOAD_URL=/mock-bucket/upload vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@email-forum/mail": "*",
+    "@fontsource/noto-sans": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "stated-protocol": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^4.1.12"
+  }
+}

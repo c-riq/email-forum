@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "example",
+  "address": "forum@forum.example",
+  "domain": "forum.example",
+  "eyebrow": "Example instance",
+  "title": "Example forum",
+  "searchExample": "Northland or Peace Network",
+  "groups": [
+    {
+      "group": "state",
+      "label": "States",
+      "source": "The fictional states of the example instance."
+    },
+    {
+      "group": "ngo",
+      "label": "NGOs",
+      "source": "The fictional NGOs of the example instance."
+    }
+  ],
+  "operator": {
+    "name": "forum.example",
+    "url": "https://forum.example",
+    "contact": "contact@forum.example",
+    "copyright": "© forum.example",
+    "legal": "This example instance runs only on your machine",
+    "legalUrl": "https://forum.example"
+  },
+  "aws": {
+    "profile": "example",
+    "region": "us-east-1",
+    "zone": "forum.example",
+    "projectName": "example-forum",
+    "privateBucket": "example-forum-data",
+    "publicBucket": "example-forum-public",
+    "stagingBucket": "example-forum-staging",
+    "uploadUrl": ""
+  }
+}

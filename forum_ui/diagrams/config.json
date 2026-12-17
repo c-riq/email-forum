@@ -1,0 +1,12 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontSize": "16px",
+    "fontFamily": "Noto Sans, Arial, sans-serif",
+    "primaryColor": "#f5f5f5",
+    "primaryBorderColor": "#424242",
+    "primaryTextColor": "#212121",
+    "lineColor": "#666666",
+    "edgeLabelBackground": "#ffffff"
+  }
+}

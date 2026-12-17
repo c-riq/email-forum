@@ -1,0 +1,130 @@
+[
+ {
+  "name": "Northland",
+  "group": "state",
+  "domains": [
+   {
+    "domain": "mfa.northland.example",
+    "source": "https://mfa.northland.example/contact",
+    "confidence": 0.99,
+    "confidenceReason": "Address read on its own site",
+    "mail": {
+     "kind": "own",
+     "label": "Own or rented servers",
+     "observedAt": "2026-11-01T12:00:00Z",
+     "resolver": "192.0.2.53",
+     "servers": [
+      {
+       "host": "mx.mfa.northland.example",
+       "preference": 10,
+       "ips": [
+        "192.0.2.25"
+       ]
+      }
+     ]
+    },
+    "keys": [],
+    "observations": []
+   }
+  ],
+  "observations": []
+ },
+ {
+  "name": "Southland",
+  "group": "state",
+  "domains": [
+   {
+    "domain": "mfa.southland.example",
+    "source": "https://mfa.southland.example/contact",
+    "confidence": 0.99,
+    "confidenceReason": "Address read on its own site",
+    "mail": {
+     "kind": "own",
+     "label": "Own or rented servers",
+     "observedAt": "2026-11-01T12:00:00Z",
+     "resolver": "192.0.2.53",
+     "servers": [
+      {
+       "host": "mx.mfa.southland.example",
+       "preference": 10,
+       "ips": [
+        "192.0.2.25"
+       ]
+      }
+     ]
+    },
+    "keys": [],
+    "observations": []
+   }
+  ],
+  "observations": []
+ },
+ {
+  "name": "Peace Network",
+  "group": "ngo",
+  "domains": [
+   {
+    "domain": "peace-network.example",
+    "source": "https://peace-network.example/contact",
+    "confidence": 0.99,
+    "confidenceReason": "Address read on its own site",
+    "mail": {
+     "kind": "own",
+     "label": "Own or rented servers",
+     "observedAt": "2026-11-01T12:00:00Z",
+     "resolver": "192.0.2.53",
+     "servers": [
+      {
+       "host": "mx.peace-network.example",
+       "preference": 10,
+       "ips": [
+        "192.0.2.25"
+       ]
+      }
+     ]
+    },
+    "keys": [],
+    "observations": []
+   }
+  ],
+  "observations": []
+ },
+ {
+  "name": "Example Coordination",
+  "group": "ngo",
+  "representatives": [
+   {
+    "name": "Robin Example",
+    "email": "robin.example@gmail.com",
+    "addedAt": "2026-11-01",
+    "source": "Named by the organisation"
+   }
+  ],
+  "domains": [
+   {
+    "domain": "coordination.example",
+    "source": "https://coordination.example/contact",
+    "confidence": 0.99,
+    "confidenceReason": "Address read on its own site",
+    "mail": {
+     "kind": "own",
+     "label": "Own or rented servers",
+     "observedAt": "2026-11-01T12:00:00Z",
+     "resolver": "192.0.2.53",
+     "servers": [
+      {
+       "host": "mx.coordination.example",
+       "preference": 10,
+       "ips": [
+        "192.0.2.25"
+       ]
+      }
+     ]
+    },
+    "keys": [],
+    "observations": []
+   }
+  ],
+  "observations": []
+ }
+]

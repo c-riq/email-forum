@@ -1,0 +1,18 @@
+{
+  "name": "email-webhook",
+  "version": "1.0.0",
+  "description": "Email webhook DKIM validation tools",
+  "scripts": {
+    "validate": "ts-node validate_dkim.ts",
+    "extract": "ts-node extract_raw_email.ts",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@email-forum/mail": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0"
+  }
+}
