@@ -88,7 +88,7 @@ export function App() {
           </a>
           <div className="title">
             <p className="eyebrow">{FORUM.eyebrow}</p>
-            <h1>{FORUM.title} <span className="poc">Proof of concept</span></h1>
+            <h1>{FORUM.title}{FORUM.badge && <> <span className="poc">{FORUM.badge}</span></>}</h1>
           </div>
         </div>
       </header>

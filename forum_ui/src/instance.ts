@@ -22,4 +22,10 @@ export async function loadInstance() {
   const [forum, registry] = await Promise.all([fetchJson<ForumConfig>('forum.json'), fetchJson<RegistryEntity[]>('registry.json')]);
   setInstance(forum, registry);
   document.title = forum.title;
+  if (forum.theme) {
+    const root = document.documentElement.style;
+    root.setProperty('--accent', forum.theme.accent);
+    root.setProperty('--accent-dark', forum.theme.accentDark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', forum.theme.accent);
+  }
 }

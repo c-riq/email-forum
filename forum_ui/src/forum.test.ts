@@ -250,7 +250,7 @@ describe('body extraction', () => {
 });
 
 describe('publishing', () => {
-  const publish = (raw: string) => toPublicEmail(binaryToBytes(raw), FORUM_ADDRESS);
+  const publish = (raw: string) => toPublicEmail(binaryToBytes(raw), [FORUM_ADDRESS]);
 
   it('removes unsigned headers and keeps the signature valid', async () => {
     const published = publish(email())!;
@@ -258,6 +258,12 @@ describe('publishing', () => {
     expect(raw).not.toContain('secret@inbox.example');
     expect(raw).not.toContain('Received:');
     expect((await read(raw)).trust).toBe('verified');
+  });
+
+  it('accepts any of the forum addresses', () => {
+    const alias = 'statements@forum.example';
+    expect(toPublicEmail(binaryToBytes(email({ to: alias })), [FORUM_ADDRESS, alias])).not.toBeNull();
+    expect(publish(email({ to: alias }))).toBeNull();
   });
 
   it('keeps statements sent to other addresses private', () => {

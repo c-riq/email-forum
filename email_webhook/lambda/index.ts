@@ -64,12 +64,12 @@ function decodeRawEmail(value: unknown): Buffer | null {
 // here must not fail the webhook.
 async function publishStatementEmail(rawEmail: unknown): Promise<void> {
   const publicBucket = process.env.PUBLIC_BUCKET;
-  const forumAddress = process.env.FORUM_ADDRESS;
+  const forumAddresses = (process.env.FORUM_ADDRESSES ?? '').split(',').map(address => address.trim()).filter(Boolean);
   const raw = decodeRawEmail(rawEmail);
-  if (!publicBucket || !forumAddress || !raw) return;
+  if (!publicBucket || forumAddresses.length === 0 || !raw) return;
 
   try {
-    const publicEmail = toPublicEmail(raw, forumAddress);
+    const publicEmail = toPublicEmail(raw, forumAddresses);
     if (!publicEmail) return;
 
     const { check, from, failure, reason } = await verifySender(bytesToBinary(publicEmail), resolveTxt);

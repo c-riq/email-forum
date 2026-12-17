@@ -16,11 +16,16 @@ export interface ForumConfig {
   schemaVersion: number;
   id: string;
   address: string;
+  // Other addresses that count as the forum's, such as a common misspelling.
+  aliases?: string[];
   domain: string;
   eyebrow: string;
   title: string;
+  // A label next to the title, such as "Proof of concept".
+  badge?: string;
   searchExample: string;
   groups: ForumGroup[];
+  theme?: { accent: string; accentDark: string };
   operator: {
     name: string;
     url: string;
@@ -43,6 +48,7 @@ export interface ForumConfig {
 
 export let FORUM: ForumConfig;
 export let FORUM_ADDRESS: string;
+export let FORUM_ADDRESSES: string[];
 
 // Emails load straight from the bucket, so new ones appear without CloudFront
 // caching, and its default root object would answer the bucket listing request.
@@ -63,6 +69,7 @@ export function configure(forum: ForumConfig) {
   }
   FORUM = forum;
   FORUM_ADDRESS = forum.address;
+  FORUM_ADDRESSES = [forum.address, ...(forum.aliases ?? [])];
   BUCKET_URL = import.meta.env.VITE_BUCKET_URL ?? `https://${forum.aws.publicBucket}.s3.${forum.aws.region}.amazonaws.com`;
   UPLOAD_URL = import.meta.env.VITE_UPLOAD_URL ?? forum.aws.uploadUrl;
 }

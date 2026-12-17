@@ -306,7 +306,7 @@ resource "aws_lambda_function" "email_webhook" {
       S3_BUCKET     = aws_s3_bucket.email_data.id
       PUBLIC_BUCKET  = aws_s3_bucket.public.id
       STAGING_BUCKET = aws_s3_bucket.staging.id
-      FORUM_ADDRESS  = local.forum_address
+      FORUM_ADDRESSES = join(",", local.forum_addresses)
       API_KEY        = random_password.api_key.result
     }
   }
