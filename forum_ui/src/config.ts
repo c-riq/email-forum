@@ -52,6 +52,9 @@ export let BUCKET_URL: string;
 // statement lists its hash.
 export let UPLOAD_URL: string;
 
+// The software every forum runs, the same for all instances.
+export const SOURCE_URL = 'https://github.com/c-riq/email-forum';
+
 export const DOH_URLS: string[] = import.meta.env.VITE_DOH_URLS?.split(',') ?? [
   'https://dns.google/resolve',
   'https://cloudflare-dns.com/dns-query'

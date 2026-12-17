@@ -4,7 +4,7 @@ import { UNFILED, aggregate, folders, inFolder } from './aggregate';
 import { AuthenticationPage } from './Authentication';
 import { Composer } from './Composer';
 import type { Draft } from './Composer';
-import { BUCKET_URL, DOH_URLS, FORUM } from './config';
+import { BUCKET_URL, DOH_URLS, FORUM, SOURCE_URL } from './config';
 import { loadEntries } from './forum';
 import type { ForumEntry } from './forum';
 import { Filter, GroupsPage } from './Groups';
@@ -153,6 +153,8 @@ export function App() {
               Contact: <a href={`mailto:${operator.contact}`}>{operator.contact}</a>
               {' • '}
               <a href={operator.url}>{operator.name}</a>
+              {' • '}
+              <a href={SOURCE_URL}>Source code</a>
             </p>
             <p>{operator.copyright}</p>
             <p className="operator">
